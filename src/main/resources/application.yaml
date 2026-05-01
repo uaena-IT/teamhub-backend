@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/teamhub?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 密码
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  security:
+    user:
+      name: disable  # 临时禁用Spring Security默认登录页
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+server:
+  port: 8080
+
+knife4j:
+  enable: true
