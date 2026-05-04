@@ -1,6 +1,7 @@
 package com.teamhub.teamhub.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -18,4 +19,10 @@ public class Training {
     private String videoUrl;
     private Long createdBy;
     private LocalDateTime createdAt;
+
+    @TableField(exist = false)
+    private String signupStatus;
+
+    @TableField(exist = false)
+    private Boolean isFinished;
 }

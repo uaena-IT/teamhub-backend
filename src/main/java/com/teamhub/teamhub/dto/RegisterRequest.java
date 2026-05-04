@@ -10,4 +10,7 @@ public class RegisterRequest {
     private Integer entryYear;
     private Integer jerseyNumber;
     private String position;
+    private String degree;      // 本科 / 硕士 / 博士
+    private String teamName;    // 队长注册时填写
+    private String inviteCode;  // 球员注册时填写
 }

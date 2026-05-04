@@ -18,5 +18,7 @@ public class Player {
     private Integer entryYear;
     private String photoUrl;
     private String status;
+    private String degree;    // 本科 / 硕士 / 博士
+    private Long teamId;
     private LocalDateTime createdAt;
 }

@@ -7,7 +7,9 @@ import com.teamhub.teamhub.mapper.TrainingMapper;
 import com.teamhub.teamhub.mapper.TrainingSignupMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,11 +31,22 @@ public class TrainingService {
         return trainingMapper.selectById(id);
     }
 
+    @Autowired
+    private TimelineService timelineService;
+
+    @Transactional
     public void create(Training training) {
         trainingMapper.insert(training);
+        timelineService.autoTrainingCreated(training.getId(), training.getTitle(), training.getCreatedBy());
     }
 
     public void signup(Long trainingId, Long userId, String status, String reason) {
+        Training training = trainingMapper.selectById(trainingId);
+        if (training == null) throw new RuntimeException("训练不存在");
+        if (training.getTrainTime().plusHours(3).isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("训练已结束，无法修改报名状态");
+        }
+
         TrainingSignup existing = signupMapper.selectOne(
             new QueryWrapper<TrainingSignup>()
                 .eq("training_id", trainingId)
@@ -51,6 +64,15 @@ public class TrainingService {
             signup.setReason(reason);
             signupMapper.insert(signup);
         }
+    }
+
+    public String getSignupStatus(Long trainingId, Long userId) {
+        TrainingSignup signup = signupMapper.selectOne(
+            new QueryWrapper<TrainingSignup>()
+                .eq("training_id", trainingId)
+                .eq("user_id", userId)
+        );
+        return signup != null ? signup.getStatus() : null;
     }
 
     public Map<String, Long> getSignupStats(Long trainingId) {
