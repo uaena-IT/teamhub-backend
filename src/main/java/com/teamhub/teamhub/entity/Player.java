@@ -1,6 +1,7 @@
 package com.teamhub.teamhub.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
@@ -21,4 +22,7 @@ public class Player {
     private String degree;    // 本科 / 硕士 / 博士
     private Long teamId;
     private LocalDateTime createdAt;
+
+    @TableField(exist = false)
+    private String role;
 }

@@ -153,6 +153,7 @@ CREATE TABLE IF NOT EXISTS timeline_event (
     ref_training_id BIGINT,
     ref_match_id BIGINT,
     ref_player_id BIGINT,
+    team_id BIGINT,
     event_time DATETIME NOT NULL,
     created_by BIGINT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -176,3 +177,6 @@ CREATE UNIQUE INDEX idx_team_invite_code ON team(invite_code);
 -- 为用户表和球员表添加 team_id 关联字段
 ALTER TABLE user ADD COLUMN team_id BIGINT NULL COMMENT '所属球队ID';
 ALTER TABLE player ADD COLUMN team_id BIGINT NULL COMMENT '所属球队ID';
+
+-- 为时光轴表添加 team_id 字段（按球队隔离事件）
+ALTER TABLE timeline_event ADD COLUMN team_id BIGINT NULL COMMENT '所属球队ID';

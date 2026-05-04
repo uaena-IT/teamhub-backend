@@ -1,5 +1,6 @@
 package com.teamhub.teamhub.controller;
 
+import com.teamhub.teamhub.config.AuthUser;
 import com.teamhub.teamhub.config.SecurityUtil;
 import com.teamhub.teamhub.entity.TimelineEvent;
 import com.teamhub.teamhub.service.TimelineService;
@@ -21,7 +22,8 @@ public class TimelineController {
         @RequestParam(required = false) Integer year,
         @RequestParam(required = false) Integer month
     ) {
-        return timelineService.listEvents(year, month);
+        AuthUser user = SecurityUtil.getCurrentUser();
+        return timelineService.listEvents(user.getTeamId(), year, month);
     }
 
     @GetMapping("/{id}")
@@ -54,8 +56,10 @@ public class TimelineController {
 
     @PostMapping
     public Map<String, String> createManualEvent(@RequestBody TimelineEvent event) {
+        AuthUser user = SecurityUtil.getCurrentUser();
         event.setEventType("MANUAL");
-        event.setCreatedBy(SecurityUtil.getCurrentUserId());
+        event.setCreatedBy(user.getId());
+        event.setTeamId(user.getTeamId());
         timelineService.createEvent(event);
         return Map.of("message", "事件发布成功");
     }

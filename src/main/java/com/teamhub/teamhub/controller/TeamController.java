@@ -49,4 +49,20 @@ public class TeamController {
         teamService.updateTeamName(teamId, name);
         return Map.of("message", "队名修改成功");
     }
+
+    @PostMapping("/transfer-captain")
+    @PreAuthorize("hasRole('CAPTAIN')")
+    public Map<String, String> transferCaptain(@RequestParam Long teamId, @RequestParam Long newCaptainUserId) {
+        AuthUser currentUser = SecurityUtil.getCurrentUser();
+        teamService.transferCaptain(teamId, currentUser.getId(), newCaptainUserId);
+        return Map.of("message", "队长传承成功，请重新登录");
+    }
+
+    @PostMapping("/disband")
+    @PreAuthorize("hasRole('CAPTAIN')")
+    public Map<String, String> disband(@RequestParam Long teamId) {
+        AuthUser currentUser = SecurityUtil.getCurrentUser();
+        teamService.disbandTeam(teamId, currentUser.getId());
+        return Map.of("message", "球队已解散，请重新登录");
+    }
 }

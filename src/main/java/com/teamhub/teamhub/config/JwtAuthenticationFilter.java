@@ -1,5 +1,7 @@
 package com.teamhub.teamhub.config;
 
+import com.teamhub.teamhub.entity.User;
+import com.teamhub.teamhub.mapper.UserMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,6 +21,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    @Autowired
+    private UserMapper userMapper;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -42,6 +47,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String token = header.substring(7);
                 if (jwtUtil.validateToken(token)) {
                     Long userId = jwtUtil.getUserId(token);
+                    // 校验用户是否仍然存在（防止被删除后旧 token 还能用）
+                    User user = userMapper.selectById(userId);
+                    if (user == null) {
+                        SecurityContextHolder.clearContext();
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                        response.setContentType("application/json;charset=UTF-8");
+                        response.getWriter().write("{\"message\":\"登录已失效，请重新登录\"}");
+                        return;
+                    }
                     String role = jwtUtil.getRole(token);
                     String username = jwtUtil.getUsername(token);
                     Long teamId = jwtUtil.getTeamId(token);

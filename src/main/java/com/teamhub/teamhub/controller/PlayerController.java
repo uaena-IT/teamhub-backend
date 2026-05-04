@@ -35,15 +35,27 @@ public class PlayerController {
         Player existing = playerService.getById(id);
         if (existing == null) throw new RuntimeException("球员不存在");
 
-        if (!"CAPTAIN".equals(currentUser.getRole()) && !existing.getUserId().equals(currentUser.getId())) {
+        boolean isCaptain = "CAPTAIN".equals(currentUser.getRole());
+        boolean isSelf = existing.getUserId().equals(currentUser.getId());
+        if (!isCaptain && !isSelf) {
             throw new RuntimeException("无权编辑他人资料");
         }
 
-        existing.setJerseyNumber(player.getJerseyNumber());
-        existing.setPosition(player.getPosition());
-        existing.setPhotoUrl(player.getPhotoUrl());
-        existing.setDegree(player.getDegree());
-        existing.setEntryYear(player.getEntryYear());
+        // 队长可以修改所有字段，成员只能改自己的部分字段
+        if (isCaptain) {
+            existing.setName(player.getName());
+            existing.setJerseyNumber(player.getJerseyNumber());
+            existing.setPosition(player.getPosition());
+            existing.setPhotoUrl(player.getPhotoUrl());
+            existing.setDegree(player.getDegree());
+            existing.setEntryYear(player.getEntryYear());
+        } else {
+            existing.setJerseyNumber(player.getJerseyNumber());
+            existing.setPosition(player.getPosition());
+            existing.setPhotoUrl(player.getPhotoUrl());
+            existing.setDegree(player.getDegree());
+            existing.setEntryYear(player.getEntryYear());
+        }
         playerService.update(existing);
         return Map.of("message", "更新成功");
     }
@@ -53,5 +65,12 @@ public class PlayerController {
     public Map<String, String> graduate(@PathVariable Long id) {
         playerService.graduate(id, SecurityUtil.getCurrentUserId());
         return Map.of("message", "已迁移至功勋人物");
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('CAPTAIN')")
+    public Map<String, String> delete(@PathVariable Long id) {
+        playerService.deletePlayer(id);
+        return Map.of("message", "成员已删除");
     }
 }

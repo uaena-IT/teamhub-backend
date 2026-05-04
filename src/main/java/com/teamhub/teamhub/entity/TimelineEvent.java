@@ -19,6 +19,7 @@ public class TimelineEvent {
     private Long refTrainingId;
     private Long refMatchId;
     private Long refPlayerId;
+    private Long teamId;
     private LocalDateTime eventTime;
     private Long createdBy;
     private LocalDateTime createdAt;
